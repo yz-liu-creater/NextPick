@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nextpick"
+version = "0.1.0"
+description = "Turn public feeds into a shortlist of things to build, learn and contribute to."
+requires-python = ">=3.10"
+dependencies = ["requests>=2.31", "feedparser>=6.0.11","beautifulsoup4>=4.12"]
+readme = "README.md"
+
+[project.scripts]
+nextpick = "nextpick.cli:main"
+nextpick-chat = "nextpick.inbox:main"
+nextpick-model = "nextpick.models:main"
+nextpick-login = "nextpick.login:main"
+
+[tool.setuptools]
+packages = ["nextpick"]
+
+[tool.setuptools.package-data]
+nextpick = ["page.html","fonts/*"]
+
+[project.optional-dependencies]
+login = ["kaggle>=2", "keyring>=25","playwright>=1.50"]
+wechat = ["weixin-channel-sdk==0.2.0"]
+
+

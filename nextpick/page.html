@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextPick</title>
+<link rel="stylesheet" href="/fonts/song.css">
+<style>
+@font-face{font-family:Newsreader;src:url(/fonts/newsreader.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:DM;src:url(/fonts/dm-sans.woff2);font-weight:100 900;font-display:swap}
+:root{--paper:#faf9f5;--ink:#211f1b;--line:#d9d6ce;--red:#aa4024;--song:"Noto Serif SC Variable","Noto Serif SC","Songti SC","STSong",serif;--serif:Newsreader,Georgia,var(--song);--text:DM,var(--song);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:auto;width:min(86%,1060px);background:var(--paper);color:var(--ink);font:470 18px/1.88 var(--text);-webkit-font-smoothing:antialiased}
+button,a,textarea{font:inherit;color:inherit;background:none;border:none;text-decoration:none;padding:0}
+a,button{cursor:pointer;transition:color .17s}
+button:hover,a:hover,nav [aria-current],.accent{color:var(--red)}
+:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+::selection{color:white;background:#863722}
+header,nav,.bar,.pages,.links,.send,.source,.foot{display:flex;align-items:center}
+header,.bar,.send,.source,.foot{justify-content:space-between}
+header{height:110px;border-bottom:1px solid var(--ink)}
+.brand{font:475 50px/1 var(--serif);letter-spacing:-.06em;padding-top:9px}
+nav{gap:34px;font-weight:600;font-size:17px}
+nav a{display:inline-flex;align-items:center;gap:6px}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round;flex:none}
+main{max-width:808px;margin:0 auto;padding:42px 0 80px}
+.bar{gap:16px;font:520 17px/1.6 var(--text);margin-bottom:26px}
+.pages{gap:8px}
+.pages a,.pages span{display:grid;place-items:center;min-width:34px;height:36px;font:500 17px DM}
+.pages [aria-current]{background:var(--ink);color:var(--paper);border-radius:50%;width:36px}
+.pages span:not([aria-current]){visibility:hidden}
+h1,h2,p,ul{margin:0}
+h1{font:475 clamp(38px,4.8vw,57px)/1.09 var(--serif);letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
+.links{flex-wrap:wrap;gap:12px 25px;margin:16px 0 27px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.links a,.links button,.foot a,.source{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:570}
+.links a svg{width:16px;color:var(--red)}
+.links button{margin-left:auto}
+.links [aria-pressed=true]{color:var(--red)}
+.links [aria-pressed=true] svg{fill:currentColor}
+.facts{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 20px;padding:0;list-style:none;font-size:17px}
+.facts li{display:inline-block}
+article p{margin:17px 0;overflow-wrap:anywhere;text-wrap:pretty}
+.idea{font-weight:560;color:var(--red);margin-top:26px;line-height:1.65}
+.foot{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;min-height:48px}
+.foot a:only-child.next{margin-left:auto}
+form{margin:28px 0 16px}
+.send{gap:14px;padding:12px 0;border-bottom:1px solid var(--ink)}
+textarea{flex:1;resize:vertical;min-width:0;line-height:1.65}
+textarea::placeholder{color:#48443b}
+.send button{font-weight:620;color:var(--red);flex:none}
+#response{white-space:pre-wrap;overflow-wrap:anywhere}
+.panel h1{font:560 34px/1.6 var(--text);margin:0 0 24px;letter-spacing:0}
+.panel h2{font:620 21px/1.6 var(--text);margin:32px 0 10px}
+.source{border-top:1px solid var(--line);padding:15px 0;gap:18px}
+.source span:first-child{flex:1;overflow-wrap:anywhere}
+.source span:nth-child(2){font-weight:460}
+.saved{font:480 27px/1.25 var(--serif);padding:23px 0;letter-spacing:-.02em}
+.panel p{margin:12px 0}
+[hidden]{display:none!important}
+@media(max-width:680px){
+ body{width:90%;font-size:17px;line-height:1.84}header{height:83px}.brand{font-size:38px}nav{font-size:16px;gap:19px}
+ main{padding:26px 0 52px}.bar{font-size:16px;gap:6px;margin-bottom:24px}.pages{gap:2px}.pages a,.pages span,.pages [aria-current]{min-width:28px;width:28px;height:28px;font-size:16px}
+ h1{font-size:clamp(32px,8.6vw,40px)}.links{gap:8px 16px;margin:14px 0 20px;padding-bottom:15px}.links a,.links button,.source,.foot a,.facts{font-size:16px}
+ .source{gap:8px}.source span:nth-child(2){max-width:48%}.facts{gap:6px 14px}.saved{font-size:24px}
+}
+.options{display:flex;gap:12px 25px;align-items:center;flex-wrap:wrap;padding:8px 0 16px}
+.options button,.config button{font-weight:570;font-size:17px}
+.options [aria-pressed=true]{color:var(--red);box-shadow:0 2px var(--red)}
+.options .primary{background:var(--ink);color:var(--paper);padding:5px 18px;border-radius:4px}
+.config p:empty,.config .options:empty{display:none}
+.config label{display:block;margin:14px 0;font-weight:550}
+.entry{max-width:550px;margin:5vh auto}.profile{white-space:pre-wrap;overflow-wrap:anywhere}nav[hidden]{display:none}.config input,.config textarea{display:block;margin-top:4px;width:100%;background:transparent;padding:8px 12px;border:1px solid #aca99f;font:440 17px/1.6 var(--text);color:inherit;border-radius:4px}
+.panel section{border-bottom:1px solid var(--line);padding-bottom:14px}
+.config select{display:block;margin:7px 0 18px;width:100%;font:500 18px/1.4 var(--text);color:var(--ink);background:var(--paper);border:1px solid #97938b;padding:12px;border-radius:4px}
+.config .reply-toggle input{display:inline-block;width:18px;height:18px;margin:0 9px 0 0;vertical-align:middle;accent-color:var(--ink)}
+.mail-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 18px}
+.mail-plan label{margin-bottom:0}
+.mail-plan input,.mail-plan select{height:52px;margin:6px 0;box-sizing:border-box}
+.config .week{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.week button{padding:3px 10px;border:1px solid #97938b;border-radius:4px}
+.week button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+.config select:focus{outline:2px solid var(--red);outline-offset:2px}
+.config .options{justify-content:flex-start}.panel .live{font-weight:600;margin-bottom:24px}
+.panel details{border-top:1px solid var(--line)}
+.panel summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;cursor:pointer}
+.panel summary span:last-child:after{content:" ＋"}.panel details[open] summary span:last-child:after{content:" －"}
+.panel .options a{display:flex;align-items:center}.panel details .source{font-size:16px}
+@media (max-height:900px){
+ body:has(.entry) header{height:76px}
+ body:has(.entry) .brand{font-size:41px}
+ main.entry{margin:0 auto;padding:20px 0 12px}
+ .entry h1{font-size:29px;margin:0 0 10px}
+ .entry form{margin:0}
+ .entry .config label{margin:8px 0;font-size:17px;line-height:1.55}
+ .entry input,.entry textarea{padding:6px 10px}
+ .entry textarea{height:86px}
+ .entry .options{padding:6px 0}
+ .entry p{margin:8px 0}
+ .entry p:empty{display:none}
+}
+@media (min-width:560px){
+ .entry form:has(textarea){display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ .entry form:has(textarea)>*{grid-column:1/-1}
+ .entry form:has(textarea)>label:has(input[type=password]){grid-column:auto}
+}
+.preferences{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 32px;line-height:1.8;margin:28px 0}
+.preferences dt{font-weight:650}
+.preferences dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:540px){.preferences{gap:12px 18px}}
+</style>
+<header><a class="brand" href="#/1">NextPick</a><nav><a href="#/1" id="home">推荐</a><a href="#/saved" id="saved">收藏</a><a href="#/settings" id="settings">设置</a></nav></header>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s),main=$('#main')
+const paths={left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',out:'M5 19L19 5M6 5h13v13',save:'M6 3h12v18l-6-4-6 4z'}
+function icon(el,name,first=false){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path')
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',paths[name]);svg.append(p)
+ first?el.prepend(svg):el.append(svg)
+}
+function make(root,tag,text='',cls=''){
+ const el=document.createElement(tag);el.textContent=text??'';el.className=cls;root.append(el);return el
+}
+function link(root,name,url,cls=''){
+ const el=make(root,'a',name,cls)
+ if(url.startsWith('#'))el.href=url
+ else if(/^https:\/\//.test(url)){el.href=url;el.target='_blank';el.rel='noopener noreferrer';icon(el,'out')}
+ return el
+}
+const snapshot=window.NEXTPICK_DEMO
+let data=null,library=[],pending=false,answer='',draft=''
+const setup=location.hash.match(/^#\/setup\/([\w-]+)$/)?.[1]
+if(setup)history.replaceState(null,'','/#/1')
+async function post(path,body){
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-NextPick':data?.uid||''},body})
+ if(r.status===401){location.reload();throw Error()}
+ if(!r.ok)throw Error()
+ return r
+}
+function auth(register=data.first){
+ main.replaceChildren();main.className='panel entry'
+ const legacy=data.legacy&&register
+ make(main,'h1',legacy?'绑定已有资料':register?'注册':'登录')
+ if(legacy&&!setup){
+  make(main,'p','首次绑定请在本机双击 NextPick.cmd。设置账号和密码后，就能直接在这里登录。')
+  return
+ }
+ const f=make(main,'form','','config')
+ const name=field(f,'账号名'),password=field(f,'密码','password')
+ name.autocomplete='username';name.required=true;name.maxLength=48
+ password.autocomplete=register?'new-password':'current-password'
+ password.required=true;password.minLength=8;password.maxLength=256
+ if(register)password.placeholder='至少 8 位'
+ const again=register?field(f,'确认密码','password'):null
+ if(again){again.required=true;again.autocomplete='new-password'}
+ let prefs
+ if(register&&!legacy){
+  prefs=make(make(f,'label','初始偏好'),'textarea')
+  prefs.rows=4;prefs.required=true;prefs.maxLength=600
+  prefs.placeholder='介绍你的背景、想尝试的方向，以及希望避开的内容。'
+ }
+ const msg=make(f,'p','','accent')
+ msg.setAttribute('role','alert')
+ const row=make(f,'div','','options')
+ const submit=make(row,'button',legacy?'绑定并登录':register?'注册并生成推荐':'登录','primary')
+ if(!data.first)control(row,register?'已有账号，去登录':'注册新账号',()=>auth(!register))
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  if(again&&again.value!==password.value){msg.textContent='两次密码不一致。';again.focus();return}
+  if(prefs&&!prefs.value.trim()){msg.textContent='请先描述自己的初始偏好。';prefs.focus();return}
+  submit.disabled=true
+  try{
+   const result=await (await post('/auth',JSON.stringify({name:name.value,password:password.value,register,preferences:prefs?.value,setup}))).json()
+   if(!result.ok){msg.textContent=result.message;return}
+   history.replaceState(null,'',['#/settings/sources','#/settings/account','#/settings/mail','#/settings/preferences'].includes(location.hash)?'/'+location.hash:'/#/1');location.reload()
+  }catch{msg.textContent='连接失败，请重新打开本机服务。'}
+  finally{submit.disabled=false}
+ }
+}
+function personal(root){
+ const list=make(root,'dl','','preferences')
+ for(const [name,value] of Object.entries(data.preferences||{})){
+  make(list,'dt',name)
+  make(list,'dd',value)
+ }
+ compose()
+}
+function account(root){
+ root.replaceChildren()
+ make(root,'h2',data.name)
+ const actions=make(root,'div','','options')
+ const logout=control(actions,'退出登录',async()=>{
+  logout.disabled=true
+  try{await post('/logout','{}');location.reload()}
+  catch{logout.disabled=false;logout.textContent='退出失败，点击重试'}
+ })
+ logout.className='primary'
+ control(actions,'注销账号',()=>{
+  root.replaceChildren()
+  make(root,'h2','永久注销 '+data.name)
+  make(root,'p','注销将永久删除该账号的本机数据。')
+  const f=make(root,'form','','config')
+  const confirm=field(f,'输入账号名 '+data.name+' 确认')
+  const pw=field(f,'当前密码','password')
+  confirm.required=pw.required=true;pw.autocomplete='current-password'
+  const msg=make(f,'p','','accent');msg.setAttribute('role','alert')
+  const row=make(f,'div','','options')
+  const cancel=control(row,'取消',()=>account(root))
+  const remove=make(row,'button','永久注销','accent')
+  remove.disabled=true
+  f.oninput=()=>{remove.disabled=confirm.value!==data.name||pw.value.length<8}
+  f.onsubmit=async e=>{
+   e.preventDefault()
+   if(remove.disabled)return
+   remove.disabled=cancel.disabled=confirm.disabled=pw.disabled=true
+   try{
+    const out=await (await post('/delete-account',JSON.stringify({password:pw.value,confirm:confirm.value}))).json()
+    if(!out.ok){msg.textContent=out.message;return}
+    try{if(data.uid==='owner')localStorage.removeItem('nextpick.library.v2')}catch{}
+    history.replaceState(null,'','/#/1')
+    location.reload()
+   }catch{msg.textContent='连接中断，请刷新确认账号状态。'}
+   finally{pw.value='';cancel.disabled=confirm.disabled=pw.disabled=false;pw.focus()}
+  }
+  confirm.focus()
+ })
+}
+
+function key(c){return c.links[0][1]}
+function title(c){return c.title.replace(/^[^｜]*｜/,'')}
+function saveButton(root,c){
+ const btn=make(root,'button')
+ function update(){
+  const saved=library.some(s=>key(s)===key(c))
+  btn.textContent=saved?'已收藏':'收藏';btn.setAttribute('aria-pressed',String(saved));icon(btn,'save',true)
+ }
+ btn.onclick=async()=>{
+  const before=library;btn.disabled=true
+  library=library.some(s=>key(s)===key(c))?library.filter(s=>key(s)!==key(c)):[c,...library]
+  try{if(!snapshot)library=(await (await post('/library',JSON.stringify({card:c,remove:before.some(s=>key(s)===key(c))}))).json()).library}catch{library=before;btn.title='未保存，请重试'}finally{btn.disabled=false}
+  update()
+ }
+ update()
+}
+async function requestSettings(action,fields={}){
+ const r=await post('/connections',JSON.stringify({...fields,action}))
+ if(!r.ok)throw Error()
+ return r.json()
+}
+function control(root,name,fn){
+ const b=make(root,'button',name)
+ b.type='button';b.onclick=fn;return b
+}
+function field(root,name,type='text'){
+ const label=make(root,'label',name)
+ const el=make(label,'input');el.type=type;el.autocomplete='off';el.spellcheck=false
+ return el
+}
+function option(select,value,text){
+ const o=make(select,'option',text);o.value=value;return o
+}
+function picker(root,label){
+ const l=make(root,'label',label);return make(l,'select')
+}
+async function connections(root){
+ const live=make(root,'p','正在检查已登录的账号…','live')
+ const status=await requestSettings('status').catch(()=>null)
+ if(!status?.ok){live.textContent='读取失败，请重新启动 NextPick。';return}
+ let current=status.settings,logged=status.logged,options=[]
+ const box=make(root,'div','','config')
+ const modes=picker(box,'使用方式')
+ for(const [k,name] of [['account','ChatGPT 账号（通过 Codex）'],['api','其他服务的 API Key'],['local','只使用本地规则']])if(k!=='account'||data.uid==='owner')option(modes,k,name)
+ modes.value=current.mode==='local'&&logged?'account':current.mode
+ const body=make(box,'div')
+ function summary(){
+  const actual=options.find(x=>x.id===current.model||(!current.model&&x.default))
+  const active=current.mode==='account'?(actual?.name||current.model||'Codex 默认模型'):current.mode==='api'?current.model:'本地规则'
+  live.textContent='当前使用　'+active+(current.mode==='account'&&logged?'　·　ChatGPT 已登录':'')
+ }
+ function show(){
+  body.replaceChildren();summary()
+  const mode=modes.value
+  let base,key,model,custom,modelsList,loadBtn
+  const fields=make(body,'div')
+  const note=make(body,'p');note.setAttribute('role','status')
+  const actions=make(body,'div','','options')
+  const msg=make(body,'p','','accent');msg.setAttribute('role','status')
+  function lock(value){for(const el of box.querySelectorAll('button,select,input'))el.disabled=value}
+  if(mode==='account'){
+   if(!logged){
+    control(actions,'登录 ChatGPT',async()=>{
+     lock(true)
+     try{const r=await requestSettings('account-login');logged=!!r.ok;if(logged)show();else msg.textContent=r.message}
+     finally{lock(false)}
+    }).className='primary'
+    return
+   }
+   model=picker(fields,'选择模型')
+   option(model,'','自动 · 跟随 Codex 默认模型')
+   if(current.mode==='account'&&current.model){option(model,current.model,current.model);model.value=current.model}
+   note.textContent='正在读取账号可用模型…'
+   async function read(){
+    let r=await requestSettings('account-models').catch(()=>null)
+    if(!fields.isConnected)return
+    const previous=model.value
+    options=r?.models||[]
+    summary()
+    const def=options.find(x=>x.default)
+    model.replaceChildren()
+    option(model,'','自动 · '+(def?.name||'Codex 默认模型'))
+    for(const x of options)option(model,x.id,x.name)
+    if(previous&&!options.some(x=>x.id===previous))option(model,previous,previous)
+    model.value=previous
+    if(!options.length)note.textContent='没有读到可选列表，可继续使用账号默认模型。'
+    else note.textContent=''
+   }
+   read()
+  }else if(mode==='api'){
+   const services={'OpenAI':'https://api.openai.com/v1','Google Gemini':'https://generativelanguage.googleapis.com/v1beta/openai','DeepSeek':'https://api.deepseek.com/v1','自定义兼容接口':''}
+   const provider=picker(fields,'模型服务')
+   for(const [name,url] of Object.entries(services))option(provider,url,name)
+   provider.value=current.base&&!(Object.values(services).includes(current.base))?'':current.base||services.OpenAI
+   base=field(fields,'服务地址（Base URL）','url')
+   base.value=current.base||provider.value
+   key=field(fields,'API Key','password');key.autocomplete='off'
+   key.placeholder=current.mode==='api'?'留空沿用该地址已保存的密钥':'粘贴服务商提供的密钥'
+   loadBtn=control(fields,'读取可用模型',async()=>{
+    lock(true);msg.textContent='正在读取模型…'
+    try{
+     const r=await requestSettings('api-models',payload())
+     msg.textContent=r.message
+     if(!r.ok){custom.parentElement.hidden=false;return}
+     modelsList.replaceChildren();for(const id of r.models)option(modelsList,id,id)
+     option(modelsList,'','手动指定')
+     if(r.models.includes(current.model))modelsList.value=current.model
+     modelsList.parentElement.hidden=false;modelsList.onchange()
+    }catch{msg.textContent='未能连接，可以手动指定模型。';custom.parentElement.hidden=false}
+    finally{lock(false)}
+   })
+   loadBtn.className='accent'
+   modelsList=picker(fields,'选择模型');modelsList.parentElement.hidden=true
+   custom=field(fields,'模型 ID')
+   custom.parentElement.hidden=true
+   if(current.mode==='api'){option(modelsList,current.model,current.model);modelsList.parentElement.hidden=false}
+   modelsList.onchange=()=>custom.parentElement.hidden=!!modelsList.value
+   function reset(){modelsList.replaceChildren();modelsList.parentElement.hidden=true;custom.value='';custom.parentElement.hidden=true;msg.textContent=''}
+   function address(){base.parentElement.hidden=!!provider.value}
+   address()
+   provider.onchange=()=>{key.value='';base.value=provider.value;address();reset()}
+   base.oninput=()=>{key.value='';reset()}
+   key.oninput=reset
+   model=modelsList
+  }
+  function payload(){
+   const o={mode,model:model?.value||custom?.value.trim()||'',key:key?.value||'',base:base?.value.trim()||''}
+   if(!o.key&&current.env&&o.base===current.base)o.env=true
+   return o
+  }
+  const save=control(actions,mode==='local'?'使用本地规则':'使用此模型',async()=>{
+   const body=payload()
+   if(mode==='api'&&!body.model){msg.textContent='请先读取模型，或填写模型 ID。';custom.parentElement.hidden=false;return}
+   lock(true);msg.textContent=mode==='local'?'正在保存…':'正在发送一次测试请求，通过后自动保存…'
+   try{
+    const r=await requestSettings('save',body)
+    if(r.settings){current=r.settings;summary()}
+    msg.textContent=r.message||'未保存，请检查连接。'
+   }catch{msg.textContent='连接中断，请刷新后查看当前配置。'}
+   finally{if(key)key.value='';lock(false)}
+  })
+  save.className='primary'
+  if(mode==='api')control(actions,'清除已存密钥',async()=>{
+   if(!base.value||!confirm('清除 '+base.value+' 在系统钥匙串中的密钥？'))return
+   key.value=''
+   const r=await requestSettings('forget',{base:base.value})
+   if(r.settings){current=r.settings;summary()}
+   msg.textContent=r.message
+  })
+ }
+ modes.onchange=show;show()
+}
+function sourcesPage(root){
+ const group=make(root,'div')
+ for(const [name,url] of data.sites){
+  const section=make(group,'details')
+  const summary=make(section,'summary')
+  make(summary,'span',name)
+  const label=make(summary,'span','读取中…')
+  const list=make(section,'div')
+  const actions=make(section,'div','','options')
+  async function check(refresh=false){
+   label.textContent='读取中…'
+   const r=await requestSettings('source',{name,refresh}).catch(()=>null)
+   label.textContent=r?.status||'无法连接'
+   list.replaceChildren()
+   if(r?.samples?.length)for(const x of r.samples)link(list,x.name,x.url,'source')
+   if(r?.ok)label.className='accent';else label.className=''
+   if(name==='Kaggle')auth.hidden=!!r?.ok
+  }
+  const auth=control(actions,'登录 Kaggle',async()=>{
+   auth.disabled=true;label.textContent='在浏览器确认授权'
+   try{const r=await requestSettings('kaggle-login');if(r.ok)await check(true);else label.textContent=r.message}
+   finally{auth.disabled=false}
+  })
+  auth.hidden=true
+  if(name==='Datawhale')link(actions,'公开仓库','https://github.com/orgs/datawhalechina/repositories?type=all&sort=updated')
+  if(name==='WorldQuant BRAIN'){
+   const login=control(actions,'登录并同步比赛',async()=>{
+    login.disabled=true;label.textContent='请在新窗口登录 BRAIN，进入比赛列表'
+    try{
+     const r=await requestSettings('brain-login')
+     if(r.ok)await check();else label.textContent=r.message
+    }catch{label.textContent='同步失败，请重试'}finally{login.disabled=false}
+   })
+   link(actions,'全部比赛','https://platform.worldquantbrain.com/competitions')
+  }
+  control(actions,'重新检查',()=>check(true));link(actions,'官网',url)
+  check()
+ }
+}
+async function mailPage(root){
+ const box=make(root,'div','','config')
+ const status=make(box,'p','正在读取邮箱设置…','live')
+ const content=make(box,'div')
+ const msg=make(box,'p','','accent')
+ msg.setAttribute('role','status')
+ let busy=false
+ async function call(action,extra={}){
+  if(busy)return
+  busy=true
+  content.inert=true
+  msg.textContent=['enable','replace','test'].includes(action)?'正在向你的邮箱发送测试邮件…':action==='replies-on'?'正在检查 IMAP…':action==='sync'?'正在同步…':''
+  try{
+   const res=await post('/mail',JSON.stringify({action,...extra}))
+   if(!res.ok)throw Error()
+   const result=await res.json()
+   if(result.ok)draw(result)
+   msg.textContent=result.message
+  }catch{msg.textContent='未能确认操作结果，请重新打开设置。'}
+  finally{content.inert=false;busy=false}
+ }
+ function draw(r,changing=false){
+  content.replaceChildren()
+  const names=['周一','周二','周三','周四','周五','周六','周日']
+  status.textContent=r.address?(r.enabled?'':'已暂停 · ')+r.address:''
+  if(r.last&&!r.last.endsWith('已提交')&&!r.last.endsWith('正在提交'))make(content,'p',r.last,'accent')
+  if(r.reply_info?.startsWith('同步失败'))make(content,'p',r.reply_info,'accent')
+  const plan=make(content,'div','','mail-plan')
+  if(changing)plan.style.display='none'
+  const freq=picker(plan,'发送频率')
+  for(const [v,t] of [['daily','每天'],['weekday','周一至周五'],['once','每周一次'],['custom','自选星期']])option(freq,v,t)
+  freq.value=r.days.length===7?'daily':r.days.join()==='0,1,2,3,4'?'weekday':r.days.length===1?'once':'custom'
+  const at=field(plan,'发送时间','time')
+  at.value=r.at;at.required=true
+  const week=make(content,'div','','week')
+  let days=[...r.days]
+  function renderWeek(){
+   week.replaceChildren()
+   week.style.display=!changing&&['once','custom'].includes(freq.value)?'flex':'none'
+   names.forEach((label,i)=>{
+    const b=control(week,label,()=>{
+     days=freq.value==='once'?[i]:days.includes(i)?days.filter(d=>d!==i):[...days,i].sort()
+     renderWeek()
+    })
+    b.setAttribute('aria-pressed',String(days.includes(i)))
+   })
+  }
+  freq.onchange=()=>{
+   if(freq.value==='daily')days=[0,1,2,3,4,5,6]
+   if(freq.value==='weekday')days=[0,1,2,3,4]
+   if(freq.value==='once')days=[days[0]??0]
+   renderWeek()
+  }
+  renderWeek()
+  function savePlan(action,extra={}){
+   if(!at.reportValidity())return
+   if(!days.length){msg.textContent='请至少选择一个发送日。';return}
+   call(action,{at:at.value,days,...extra})
+  }
+  if(r.address&&!changing){
+   const actions=make(content,'div','','options')
+   control(actions,'保存计划',()=>savePlan('schedule')).className='primary'
+   control(actions,'发送测试邮件',()=>call('test'))
+   control(actions,r.enabled?'暂停推送':'恢复推送',()=>call(r.enabled?'pause':'resume'))
+   control(actions,'更换邮箱',()=>{msg.textContent='';draw(r,true)})
+   control(actions,'解除绑定',()=>{
+    actions.replaceChildren()
+    control(actions,'解绑并删除授权码',()=>call('unlink')).className='accent'
+    control(actions,'取消',()=>draw(r))
+   })
+   const manage=make(content,'div','','options')
+   if(r.replies){
+    if(r.enabled)control(manage,'立即同步',()=>call('sync'))
+    control(manage,'关闭邮件回复',()=>call('replies-off'))
+   }else{
+    control(manage,'开启邮件回复',()=>call('replies-on')).className='accent'
+   }
+   return
+  }
+  const email=field(content,changing?'新邮箱地址':'邮箱地址','email')
+  email.placeholder='例如 123456@qq.com'
+  const guide=make(content,'p')
+  const secret=field(content,'邮箱授权码','password')
+  secret.placeholder='粘贴授权码，请勿填写邮箱登录密码'
+  const label=make(content,'label','','reply-toggle')
+  const replies=make(label,'input')
+  replies.type='checkbox';replies.checked=changing?r.replies:true
+  label.append('启用邮件回复与收藏（IMAP）')
+  const actions=make(content,'div','','options')
+  const submit=control(actions,changing?'发送测试邮件并更换':'发送测试邮件并开启',()=>{
+   if(!email.value.trim()||!email.reportValidity()){email.focus();return}
+   if(!secret.value.trim()){msg.textContent='请先填写授权码。';secret.focus();return}
+   const credentials={address:email.value.trim(),secret:secret.value,replies:replies.checked}
+   if(changing)call('replace',credentials)
+   else savePlan('enable',credentials)
+  })
+  submit.className='primary'
+  if(changing)control(actions,'取消',()=>{msg.textContent='';draw(r)})
+  function help(){
+   const domain=email.value.trim().toLowerCase().split('@')[1]
+   guide.replaceChildren()
+   if(['qq.com','foxmail.com'].includes(domain)){
+    link(guide,'打开 QQ 邮箱','https://mail.qq.com/','accent')
+   }else if(['163.com','126.com'].includes(domain)){
+    link(guide,'打开网易邮箱','https://mail.'+domain+'/','accent')
+   }else if(domain==='gmail.com'){
+    link(guide,'获取 Google 应用专用密码','https://myaccount.google.com/apppasswords','accent')
+   }else if(domain)guide.textContent='支持 QQ、Foxmail、163、126 和 Gmail。'
+  }
+  email.oninput=help
+  help()
+ }
+ await call('status')
+}
+
+function settings(){
+ main.className='panel';make(main,'h1','设置')
+ const menu=make(main,'div','','options')
+ const root=make(main,'section')
+ if(snapshot){
+   const live=make(root,'a','在本机应用中配置模型与数据源 ↗','source')
+   live.href='http://127.0.0.1:8741/#/settings'
+   return
+ }
+ const panels={'模型':connections,'数据源':sourcesPage,'邮件推送':mailPage,'偏好':personal,'账号':account}
+ function show(title){
+  root.replaceChildren()
+  const container=make(root,'div')
+  for(const b of menu.children)b.setAttribute('aria-pressed',String(title===b.textContent))
+  const old=main.querySelector('form');if(old)old.remove()
+  panels[title](container)
+ }
+ for(const t in panels)control(menu,t,()=>{history.replaceState(null,'','#/settings/'+({'账号':'account','数据源':'sources','邮件推送':'mail','偏好':'preferences','模型':'model'})[t]);show(t)})
+ show(location.hash==='#/settings/mail'?'邮件推送':location.hash==='#/settings/account'?'账号':location.hash==='#/settings/preferences'?'偏好':location.hash==='#/settings/sources'?'数据源':'模型')
+}
+function saved(){
+ main.className='panel';make(main,'h1','收藏')
+ if(!library.length)make(main,'p','暂无收藏')
+ library.forEach((c,i)=>{const a=link(main,'','#/saved/'+(i+1),'source saved');make(a,'span',title(c));icon(a,'right')})
+}
+function compose(){
+ const form=make(main,'form'),row=make(form,'div','','send'),input=make(row,'textarea')
+ input.rows=1;input.required=true;input.maxLength=600;input.value=draft
+ input.placeholder=data.new?'你的背景和想探索的方向':'直接回复你的想法'
+ input.setAttribute('aria-label','回复推荐')
+ input.oninput=()=>draft=input.value
+ const send=make(row,'button',pending?'发送中…':'发送')
+ send.disabled=pending
+ const status=make(form,'p',answer);status.id='response';status.setAttribute('role','status')
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}}
+ form.onsubmit=async e=>{
+  e.preventDefault();let t=input.value.trim();if(!t||pending)return
+  const page=location.hash.match(/^#\/(\d+)$/)
+  if((page||!location.hash)&&!/^第|^[1-9#]/.test(t)&&/这个|这条|它|看过|太重|没兴趣|不喜欢/.test(t))t='第'+(page?.[1]||1)+'条，'+t
+  pending=true;send.disabled=true;send.textContent='发送中…'
+  try{
+   const r=await post('/reply',t)
+   if(!r.ok)throw Error()
+   const result=await r.json();draft='';input.value=''
+   if(result.answer.startsWith('NextPick')){
+    answer=result.answer.includes('暂无新匹配')?'暂无新匹配，请稍后再试。':''
+    await load(true)
+   }else if(location.hash==='#/settings/preferences'){
+    answer=/没读懂|没找到|失败|错误/.test(result.answer)?result.answer:''
+    await load(true)
+   }else answer=result.answer
+  }catch{answer='未能发送，请确认本地服务正在运行。'}
+  finally{pending=false;const b=$('.send button');if(b){b.disabled=false;b.textContent='发送'}if($('#response'))$('#response').textContent=answer}
+ }
+}
+function render(){
+ if(!data)return
+ main.replaceChildren();main.className=''
+ const route=location.hash.slice(2).split('/'),isSaved=route[0]==='saved',isSettings=route[0]==='settings'
+ for(const el of document.querySelectorAll('nav a'))el.removeAttribute('aria-current')
+ $(isSettings?'#settings':isSaved?'#saved':'#home').setAttribute('aria-current','page')
+ document.title='NextPick';window.scrollTo(0,0)
+ $('nav').hidden=!!data.guest
+ if(data.guest)return auth()
+ if(isSettings)return settings()
+ if(isSaved&&!route[1])return saved()
+ const list=isSaved?library:data.cards||[],n=list.length
+ if(!n){
+  if(isSaved)return saved()
+  if(data.busy){make(main,'p','正在根据你的偏好生成第一期推荐…');return}
+  if(!snapshot)control(main,'生成今日推荐',async e=>{
+   e.target.disabled=true;e.target.textContent='正在读取数据…'
+   try{await post('/reply','今天');await load(true)}catch{e.target.textContent='重试';e.target.disabled=false}
+  }).className='accent'
+  make(main,'p',data.new?'你想在个人主页上展示什么？':'暂时没有可读的推荐。')
+  if(!snapshot)compose();return
+ }
+ const i=Math.min(n,Math.max(1,Number(isSaved?route[1]:route[0])||1)),c=list[i-1]
+ if(!c){location.hash='#/1';return}
+ const dest=j=>isSaved?'#/saved/'+j:'#/'+j
+ document.title=title(c)+' · NextPick'
+ const bar=make(main,'div','','bar')
+ if(isSaved)link(bar,'返回收藏','#/saved')
+ else make(bar,'time',(data.brief.match(/\d{4}-\d\d-\d\d/)||[''])[0].replaceAll('-','.'))
+ const pager=make(bar,'div','','pages');pager.setAttribute('aria-label','推荐分页')
+ function turn(j,direction,name){
+  if(j<1||j>n)return
+  const a=link(pager,'',dest(j));icon(a,direction);a.setAttribute('aria-label',name)
+ }
+ turn(i-1,'left','上一篇')
+ for(let j=Math.max(1,Math.min(i-2,n-4));j<=Math.min(n,Math.max(i+2,5));j++){
+  const num=link(pager,String(j),dest(j))
+  if(j===i)num.setAttribute('aria-current','page')
+ }
+ turn(i+1,'right','下一篇')
+ const article=make(main,'article');make(article,'h1',title(c))
+ const links=make(article,'div','','links')
+ for(const [name,url] of c.links)link(links,name==='项目主页'&&url.startsWith('https://github.com/')?'GitHub':name,url)
+ saveButton(links,c)
+ const facts=make(article,'ul','','facts')
+ for(const f of c.facts||[])make(facts,'li',f.split(' · 采集于')[0].replace('建库日期：','建库于 ').replace('来源日期：','发布于 ').replace('截止时间：','截止 ').replace('报名规模：约 ','约 ').replace(/(约 [0-9,]+ 人)$/,'$1报名'))
+ if(c.checked)make(facts,'li','规则核对于 '+c.checked)
+ for(const t of [c.intro,c.why,c.plan,c.time])if(t)make(article,'p',t)
+ if(c.blog)make(article,'p','《'+c.blog+'》','idea')
+ if(n>1){
+  const foot=make(main,'div','','foot')
+  if(i>1)icon(link(foot,'上一篇',dest(i-1)),'left',true)
+  if(i<n)icon(link(foot,'下一篇',dest(i+1),'next'),'right')
+ }
+ if(!snapshot&&!isSaved)compose()
+}
+async function load(force=false){
+ const fresh=snapshot||await (await fetch('/state',{cache:'no-store'})).json()
+ if(!fresh.cards&&!fresh.guest)throw Error()
+ if(data&&data.uid!==fresh.uid){location.reload();return}
+ library=fresh.library||[]
+ if(!data&&fresh.uid==='owner'){
+  try{
+   const old=JSON.parse(localStorage.getItem('nextpick.library.v2')||'[]')
+   if(old.length){
+    library=[...library,...old.filter(x=>!library.some(y=>key(x)===key(y)))]
+    const r=await fetch('/library',{method:'POST',headers:{'X-NextPick':fresh.uid},body:JSON.stringify(library)})
+    if(r.ok)localStorage.removeItem('nextpick.library.v2')
+   }
+  }catch{}
+ }
+ const changed=!data||JSON.stringify(data.preferences)!==JSON.stringify(fresh.preferences)||data.brief!==fresh.brief||data.busy!==fresh.busy||JSON.stringify(data.library)!==JSON.stringify(fresh.library)
+ data=fresh
+ if(changed||force)render()
+}
+window.addEventListener('hashchange',render)
+window.addEventListener('keydown',e=>{
+ if(!data||e.target.closest('input,textarea,button')||e.altKey||e.ctrlKey||e.metaKey)return
+ const a=e.key==='ArrowLeft'?$('.pages a[aria-label="上一篇"]'):e.key==='ArrowRight'?$('.pages a[aria-label="下一篇"]'):null
+ if(a)a.click()
+})
+load().catch(()=>make(main,'p','请重新启动 NextPick，连接最新的本地服务。'))
+if(!snapshot)window.addEventListener('focus',async()=>{
+ if(data&&data.uid!==(await (await fetch('/state',{cache:'no-store'})).json()).uid)location.reload()
+})
+if(!snapshot)setInterval(()=>{if(data?.busy&&!location.hash.startsWith('#/settings'))load().catch(()=>{})},2500)
+if(!snapshot)setInterval(()=>{if(!pending&&!draft&&(!location.hash.startsWith('#/settings')||location.hash==='#/settings/preferences'))load().catch(()=>{})},60000)
+</script></html>

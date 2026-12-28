@@ -1,0 +1,38 @@
+{
+  "background": "Design student building small Python tools",
+  "skills": [
+    "python",
+    "design"
+  ],
+  "interests": [
+    "accessibility",
+    "typography",
+    "image processing"
+  ],
+  "explore": [
+    "audio",
+    "speech"
+  ],
+  "avoid": [
+    "blockchain"
+  ],
+  "hours": 4,
+  "goal": "tool",
+  "peers": [],
+  "feeds": {
+    "repo": [
+      "https://github.com/python-pillow/Pillow/releases.atom"
+    ]
+  },
+  "queries": [
+    "accessibility language:Python"
+  ],
+  "days": 30,
+  "companies": [
+    "bytedance",
+    "openai",
+    "QwenLM",
+    "facebookresearch",
+    "NVIDIA"
+  ]
+}
