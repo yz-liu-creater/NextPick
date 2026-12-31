@@ -1,0 +1,6 @@
+include README.md LICENSE THIRD_PARTY.md CONTRIBUTING.md SECURITY.md
+include example.json build_windows.py desktop.py windows-requirements.txt
+include docs/guide.md docs/preview.png docs/preferences.png tools/preview.py
+include windows/NextPick.ico windows/NextPick.cs windows/build_host.py
+recursive-include tests test_*.py
+recursive-include nextpick/fonts *.woff2 *.css *.txt
