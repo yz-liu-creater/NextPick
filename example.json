@@ -1,5 +1,5 @@
 {
-  "background": "Design student building small Python tools",
+  "background": "我会 Python，喜欢做无障碍工具和字体设计，也想试试语音识别、线上小比赛和大厂新项目。",
   "skills": [
     "python",
     "design"
@@ -7,7 +7,11 @@
   "interests": [
     "accessibility",
     "typography",
-    "image processing"
+    "image processing",
+    "语音",
+    "小比赛",
+    "大厂",
+    "公开库"
   ],
   "explore": [
     "audio",
@@ -18,6 +22,7 @@
   ],
   "hours": 4,
   "goal": "tool",
+  "kaggle": false,
   "peers": [],
   "feeds": {
     "repo": [

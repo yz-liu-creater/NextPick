@@ -16,9 +16,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 sealed class NextPickWindow : Form {
     static readonly string folder = AppDomain.CurrentDomain.BaseDirectory;
-    static readonly bool personal = File.Exists(Path.Combine(folder,"personal.local"));
-    static readonly string id = @"Local\NextPick." + (personal ? "Personal" : "Desktop");
-    static readonly string origin = "http://127.0.0.1:" + (personal ? "8741" : "8742");
+    const string id = @"Local\NextPick.Desktop";
+    const string origin = "http://127.0.0.1:8742";
     readonly Color paper = Color.FromArgb(250,249,245);
     readonly NotifyIcon tray = new NotifyIcon();
     readonly WebView2 view = new WebView2();
@@ -131,7 +130,7 @@ sealed class NextPickWindow : Form {
                 return;
             }
             string url=result.Substring(6);
-            var data=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"NextPick",personal?"PersonalView":"DesktopView");
+            var data=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"NextPick","DesktopView");
             var env=await CoreWebView2Environment.CreateAsync(null,data);
             await view.EnsureCoreWebView2Async(env);
             if(closing)return;

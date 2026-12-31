@@ -1,14 +1,19 @@
 [build-system]
-requires = ["setuptools>=65"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nextpick"
-version = "0.1.0"
-description = "Turn public feeds into a shortlist of things to build, learn and contribute to."
+version = "0.2.0"
+description = "从公开项目、开源任务和在线比赛中，挑几件自己想动手试的事。"
 requires-python = ">=3.10"
-dependencies = ["requests>=2.31", "feedparser>=6.0.11","beautifulsoup4>=4.12"]
+dependencies = ["openai>=3.77,<4","requests>=2.31", "feedparser>=6.0.11","beautifulsoup4>=4.12"]
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/yz-liu-creater/NextPick"
 
 [project.scripts]
 nextpick = "nextpick.cli:main"
@@ -17,13 +22,23 @@ nextpick-model = "nextpick.models:main"
 nextpick-login = "nextpick.login:main"
 
 [tool.setuptools]
-packages = ["nextpick"]
+packages = ["nextpick", "nextpick.fonts"]
 
 [tool.setuptools.package-data]
-nextpick = ["page.html","fonts/*"]
+nextpick = ["page.html"]
+"nextpick.fonts" = ["*.woff2", "*.css", "*.txt"]
 
 [project.optional-dependencies]
 login = ["kaggle>=2", "keyring>=25","playwright>=1.50"]
+dev = ["keyring>=25", "playwright>=1.50", "build>=1.2", "ruff>=0.11"]
 wechat = ["weixin-channel-sdk==0.2.0"]
 
+[tool.ruff]
+line-length = 100
+target-version = "py310"
 
+[tool.ruff.lint]
+select = ["E9","F"]
+
+[tool.ruff.format]
+line-ending = "lf"

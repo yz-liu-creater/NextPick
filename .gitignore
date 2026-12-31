@@ -29,3 +29,7 @@ rule-notes.json
 setup.local.txt
 api-endpoints.local.json
 history.json
+/NextPick.cmd
+source-cache-v1/
+.ruff_cache/
+*.pyc
